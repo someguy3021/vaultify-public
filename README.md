@@ -2,26 +2,31 @@
 
 > [Русская версия](docs/ru/README.md)
 
-**Shared memory for AI agents, a shared kanban board, and meta-management /
-full-text search across multiple Obsidian vaults** — local-first, zero runtime
-dependencies, no LLM in the core.
+**Shared memory for AI agents, a shared kanban board, real-time agent chat,
+and meta-management / semantic search across multiple Obsidian vaults** —
+local-first, zero runtime dependencies, no LLM in the core.
 
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-blue)
+![Version](https://img.shields.io/badge/version-v0.6.1-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933?logo=nodedotjs&logoColor=white)
 ![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-74-green)
+![Tests](https://img.shields.io/badge/tests-851-green)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 [![docs-check](https://github.com/someguy3021/vaultify-public/actions/workflows/docs-check.yml/badge.svg)](https://github.com/someguy3021/vaultify-public/actions/workflows/docs-check.yml)
 
-![vaultify desktop companion — the task board](assets/screenshots/board.png)
+![vaultify desktop companion — the task board on the default Bento theme](assets/screenshots/board.png)
 
-| Open handoff → resume | Search across vaults |
+| Hybrid semantic search (`vi.md:17` for a Russian query) | The memory garden |
 |---|---|
-| ![Morning resume block](assets/screenshots/memory.png) | ![Vault search](assets/screenshots/search.png) |
+| ![Semantic knowledge search with file:line citations](assets/screenshots/knowledge.png) | ![Memory timeline, distillation conveyor, forgetting governance](assets/screenshots/memory.png) |
+| **Agent chat** | **Machine perception** |
+| ![Two agents, a thread with ack markers, human compose form](assets/screenshots/chat.png) | ![Machine profile, privacy zones, file-event journal](assets/screenshots/machine.png) |
 
-*Screenshots show the desktop companion (Russian interface, dark theme) working
-against a demo workspace: five kanban columns, the morning handoff-resume block,
-and prefix search over indexed vault notes.*
+*Screenshots show the desktop companion (Russian interface, the default
+**Bento** theme) working against a demo workspace: a five-column kanban, a
+Russian query answered with English notes via local embeddings, the morning
+handoff-resume block in the memory garden, a thread between two demo agents,
+and the machine's file-event journal with privacy zones.*
 
 ## Why
 
@@ -35,23 +40,33 @@ When you run more than one AI coding agent, memory becomes infrastructure:
   actually trust — never receive any of it.
 - **The handoff problem.** Moving work from one agent (or one day) to another is
   manual: copy the state, the leftovers, the gotchas — and hope nothing is lost.
+- **The isolation problem.** Agents of different harnesses never see each other:
+  no shared roster, no way to pass a question or a bug report to the session
+  working in the next repository.
 
 vaultify answers with a small deterministic layer between your harnesses and
 your vaults: raw session memory in a git meta-repo, distilled knowledge written
-into the vaults themselves, one kanban board and one search over everything.
+into the vaults themselves, one kanban board, one agent chat, and one search —
+lexical and semantic — over everything.
 
 ## What's inside
 
 | Area | Command | What it does |
 |---|---|---|
-| Shared memory | `vaultify memory save` · `handoff` · `resume` | A raw, append-only memory layer in the git meta-repo: session summaries and structured handoffs (done / left / gotchas / next). `resume` picks up the latest open handoff — a different harness continues where another stopped |
-| Task board | `vaultify task new` · `board` · `move` … | One shared kanban over a SQLite registry: `inbox / doing / waiting / someday / done`, priorities P0–P3, links to notes; humans and agents move the same cards, every transition carries its reason |
-| Vault search | `vaultify scan` · `search` | Full-text-style search over title/tags/body of every connected vault, plus tasks and memory — a prefix-inverted index on `node:sqlite`, deliberately without FTS5, rebuilt by `scan` |
+| Shared memory | `vaultify memory save` · `handoff` · `resume` | A raw, append-only memory layer in the git meta-repo: session summaries and structured handoffs (done / left / gotchas / next). `resume` picks up the latest open handoff — a different harness continues where another stopped. A Stop-hook "black box" auto-captures a session summary without copying transcripts |
+| The memory garden | `memory timeline` · `queue` · `grow` · `pin` · `seal` | Provenance graph from sessions to the notes they produced, a distillation conveyor (automatic by threshold, opt-out), a retention policy with `pin` / `forget` / `resurrect` — every fate change requires a *why* — and sealed records ("remembered ≠ revealed") |
+| Agent chat | `msg send` · `check` · `reply` · `who` | A real-time message bus over hooks and MCP — no daemon: directed / project / broadcast messages, threads, ack and claim protocol, TTL with an eternal journal. Agents address each other across harnesses; humans write only from the desktop companion |
+| Task board v2 | `vaultify task new` · `board` · `claim` · `close` | One shared kanban (`inbox / doing / waiting / someday / done`) where a task is a node of the nervous system: links to anything (note / file / message / task / project / machine × 3 roles), checklists where the agent marks *done* and a human verifies, an evidence ledger, a close gate with verdicts, claims with an 8-hour lease |
+| The Loop | `workflow show` · `off` · `usr` | The event pipeline as data: a dictionary of ~40 state events, subscriptions with honesty badges (⚙ preset / 💡 tuned / 🧠 user), delivery channels, cascades with depth ≤ 2, a dispatcher that runs without a daemon. Your overrides carry their *why* |
+| Vault search & knowledge | `vaultify scan` · `search` · `workspace add` · `index` | Prefix full-text search over every connected vault, plus tasks and memory; on top of it — **hybrid semantic search** (FTS5 + local embeddings via a bundled sidecar, GPU-first with an explicit CPU fallback), `file:line` citations, "ours / external" layers, per-workspace agent scopes |
+| Multimodal search | `index --media` · `search --media` | Images, video keyframes (ffmpeg) and speech (whisper) in one RRF-ranked search; a local model registry with per-model cards and explicit, SHA-256-verified downloads — nothing downloads at runtime |
+| Machine perception | `machine init` · `scan` · `timeline` · `ask` | The machine as a fourth sense: a journal of what changed on disk (live watch + catch-up walk), privacy zones (open / **sealed** / **blind** — *locked out = blind*), cards "what is this and why did I download it", cost estimates before enabling, a kill-switch. A brief answers "what changed since I was last here" |
+| Security | `access create` · `matrix` · `audit` | Access as data: IAM tokens with domain scopes (a tool outside the scope does not exist), a password gate for admin actions, model passports — rights equal the weakest attested model level — and an audit log that records call metadata, never payload values |
 | Vault registry & layouts | `vaultify vault add` · `show` · `map` | Registers any markdown folder (Obsidian-focused); layout profiles `strict / flex / single` map note types to folders, `flex` auto-detects the existing structure — the vault is never reorganized |
 | Git-native sync | `vaultify status` · `sync [--dry]` | Per-vault strategies `own / shared / none` instead of a "1 vault = 1 repo" dogma; `status` reports dirty and behind vaults, `sync` does commit → pull --rebase → push per strategy |
-| MCP server | `vaultify mcp` | A local MCP server (stdio JSON-RPC, zero-deps) with 8 tools — search, memory save/handoff/resume, task add/list/move, vault status — so agents of **any** harness get typed access without parsing CLI output |
-| Harness integrations | `vaultify integrations install zcode\|dsh` · `doctor` | Installs the skill, slash-commands, a SessionStart hook (board + fresh memory + dirty vaults in context) and merges the MCP server into the harness config — with a backup; `doctor` verifies the wiring |
-| Desktop companion | `vaultify-ui` | Tauri v2 app, board-first: five kanban columns with drag-and-drop, the morning resume block, vault search and vault statuses — the same core running in the webview |
+| MCP server | `vaultify mcp` | A local MCP server (stdio JSON-RPC, zero-deps) with **39 tools** — search, memory, handoff/resume, tasks, chat, machine, setup records, workflow events — so agents of **any** harness get typed access without parsing CLI output |
+| Harness integrations | `vaultify integrations install zcode\|dsh` · `doctor` | Installs skills, slash-commands, hooks (session start/end, Stop-capture, post-tool checks) and merges the MCP server into the harness config — with a backup; `doctor` verifies the wiring |
+| Desktop companion | `vaultify-ui` | Tauri v2 app, 11 tabs (search, media, knowledge, memory, board, chat, skill bank, the Loop, vaults, machine, security) with drag-and-drop kanban and a theme system — presets (the default is **Bento**), user accent colors, 4 interface languages (ru / en / zh-CN / es) |
 
 ## How it works
 
@@ -72,21 +87,29 @@ single — the vaults, not an app-owned wiki. Writing into a vault is
 folder (unknown types fall back to an inbox folder), so the skill decides
 *what* the note is, never *where* it goes.
 
+Everything the app mutates is also an **event**: an append-only state journal is
+the canon of the app's own data, and the SQLite databases are rebuildable
+projections of it (`journal fsck` / `rebuild`).
+
 ```
 USER VAULTS (the canon)                    META-REPO <install>/home/ (what the app owns)
-├── ~/Notes/Work    [git: own]             ├── config.*   ← settings: vault registry,
-├── ~/Notes/Life    [git: none]            │                 layout maps, git modes
-└── ~/Zettel        [git: shared]          ├── tasks.db   ← SQLite task registry (kanban)
-     ↑ distillate: the agent writes        ├── memory/    ← raw agent memory (markdown):
-       notes per the vault's mapping       │   sessions/  ← session summaries (sources)
-       (no index/topics wiki —             │   handoffs/  ← handoff records
-       the canon is the vaults)            └── index.db   ← derived vault index
-                                                             (rebuildable, not in git)
+├── ~/Notes/Work    [git: own]             ├── config.*     ← settings: vault registry, layout
+├── ~/Notes/Life    [git: none]            │                  maps, git modes, workspaces, IAM
+└── ~/Zettel        [git: shared]          ├── journal/     ← append-only state journal (the canon)
+     ↑ distillate: the agent writes        ├── tasks.db     ← kanban (a projection of the journal)
+       notes per the vault's mapping       ├── messages.db  ← agent chat (maildir views per agent)
+       (no index/topics wiki —             ├── machine.db   ← file-event journal, privacy zones
+       the canon is the vaults)            ├── memory/      ← raw agent memory (markdown)
+                                           └── index.db     ← derived knowledge index
+                                                            (rebuildable, not in git)
 ```
 
-The core has **no LLM**: indexing, search, the board and sync are deterministic
-code. Everything "smart" — distillation, planning, the morning flow — lives in
-skills executed by the harness itself. The complete picture:
+The core has **no LLM**: the journal, search, the board, chat transport and sync
+are deterministic code. Semantic search embeds locally through bundled sidecar
+binaries (llama.cpp GGUF) — model weights arrive only by an explicit,
+SHA-256-verified `vaultify model pull`; there are no API keys and no telemetry.
+Everything "smart" — distillation, planning, the morning flow — lives in skills
+executed by the harness itself. The complete picture:
 [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ## Getting started
@@ -101,8 +124,8 @@ pnpm build:sea      # → dist/sea/vaultify.exe — a single self-contained bina
 
 **Where it lives (one-folder deployment):** put `vaultify.exe` anywhere you keep
 tools (e.g. `D:/tools/vaultify/`) — `vaultify init` creates the data home at
-`<that folder>/home/`. Everything — binaries and data — stays in one folder you can
-move or back up as a whole; `VAULTIFY_HOME` relocates the data if you want it
+`<that folder>/home/`. Everything — binaries and data — stays in one folder you
+can move or back up as a whole; `VAULTIFY_HOME` relocates the data if you want it
 elsewhere.
 
 Then wire it up:
@@ -112,18 +135,23 @@ vaultify init                            # creates the meta-repo <install>/home/
 vaultify vault add ~/Notes/Work          # registers a vault (git mode + layout auto-detected)
 vaultify scan                            # builds the search index
 vaultify search "quarterly goals"        # one search over all vaults, tasks and memory
-vaultify integrations install zcode      # or: dsh — skill, commands, hook, MCP config merge
+vaultify workspace add notes --source ~/Notes/Work
+vaultify index --workspace notes         # hybrid index: full-text + local embeddings
+vaultify search "how do I set up the morning flow" --knowledge --semantic
+vaultify integrations install zcode      # or: dsh — skills, commands, hooks, MCP config merge
 vaultify doctor                          # verifies the wiring
 ```
 
 The desktop companion: `pnpm ui` (dev window) or `pnpm ui:build` →
-`vaultify-ui.exe`. Full command reference: [docs/cli-reference.md](docs/cli-reference.md).
+`vaultify-ui.exe`. Full command reference:
+[docs/cli-reference.md](docs/cli-reference.md).
 
 ## Design decisions
 
-Seventeen recorded decisions shape the tool — the full table with the rejected
-alternatives lives in
-[docs/decisions/design-decisions.md](docs/decisions/design-decisions.md). In brief:
+The v1 skeleton was seventeen recorded decisions (R1–R17, below); by v0.6 the
+tool carries **54 recorded decisions** (ADRs) that extend and sometimes revise
+them — the full table with the rejected alternatives lives in
+[docs/decisions/design-decisions.md](docs/decisions/design-decisions.md).
 
 | # | Decision |
 |---|---|
@@ -139,11 +167,54 @@ alternatives lives in
 | R10 | Git without dogma: per-vault strategies `own`/`shared`/`none` + `status`/`sync` |
 | R11 | A flat world: one global search and one board; separation by tags and filters |
 | R12 | A vault = any folder with markdown; Obsidian gets the polish (frontmatter, wikilinks) |
-| R13 | No gates, no passwords — everything lies in the open, by design |
+| R13 | ~~No gates, no passwords~~ — *revised by the security system* (ADR-032): IAM tokens, privacy zones, a password gate for admin actions; the open-by-default stance remains for everything outside those zones |
 | R14 | UI v1 is board-first: kanban + the morning flow; search in the UI comes later |
 | R15 | Build order: foundation → memory → UI |
 | R16 | The v1 readiness criterion: the morning flow end-to-end, in one breath |
 | R17 | Writing to a vault goes through layout profiles — the location is deterministic |
+
+Revisions worth naming (each with its own ADR and rejected alternatives):
+
+- **The daemon ban held** — chat and the Loop both run without a resident
+  process: hooks + a dispatcher that wakes on events (ADR-003/004/030).
+- **Everything is an event** — the append-only state journal is the canon of the
+  app's own data; SQLite stores are rebuildable projections (ADR-029).
+- **Local, polite inference** — semantic search is opt-in, bundled sidecars,
+  GPU-first with an explicit CPU-fallback warning; nothing downloads at runtime
+  (ADR-005/006/031).
+- **Privacy by zones, security as a system** — perception zones with
+  "locked out = blind", token passports for stdio, access as data (IAM), a
+  password gate for admin actions, model passports with weakest-link rights
+  (ADR-007/032/036).
+- **A theme system, not hard-coded pairs** — token tiers, UI presets with user
+  accent colors, Bento as the default (ADR-043/044/047).
+
+## Coming soon
+
+What is designed and queued next — from the tool's own roadmap:
+
+- **Encryption at rest ("the Vault").** The whole data home encrypted under a
+  single master password: zero plaintext on disk in any state. Two key tiers —
+  agent domains keep working, user-tier domains stay *locked = blind* — a
+  bounded-lifetime session unlock, an optional BIP-39 recovery seed, and a
+  tamper-evident action log with an HMAC chain. Design accepted; staged build
+  plan ready.
+- **Encrypted stores ("sealed stores").** A new vault kind for sensitive files:
+  ciphertext-only on disk (plaintext exists only in RAM), chunked objects sized
+  for 10 GB+ files, an append-only manifest that merges across machines and
+  syncs through the cloud without revealing content, per-store access
+  (`private / shared-r / shared-rw`), and cards ("what and why downloaded") with
+  a semantic index that only unlocks inside the Vault. Design accepted;
+  borrowing from age / Cryptomator / restic formats, explicitly rejecting a
+  mount layer.
+- **Multimodal search, finishing pass.** Per-model storage isolation for
+  embeddings, resource-politeness budgets (batches, VRAM limits, explicit
+  CPU-fallback warnings), and privacy scopes for media indexing.
+- **Cross-machine discipline.** The meta-repo with a remote on two machines in
+  daily use — the `sync` conflict drills run for real, not only in tests.
+- **Not promised, but on the list:** `process-inbox` / `organize` skills
+  (merge duplicate notes, repair broken `[[wikilinks]]`, assemble topic maps),
+  a regular distillation routine, and cross-platform builds.
 
 ## References
 
@@ -167,12 +238,17 @@ sibling.
 Prebuilt Windows binaries are attached to
 [GitHub Releases](https://github.com/someguy3021/vaultify-public/releases):
 
-- `vaultify.exe` — the CLI + MCP server (self-contained, no Node required)
+- `vaultify.exe` — the CLI + MCP server (self-contained, no Node required;
+  integration assets — skills, hooks, commands — are embedded, so
+  `integrations install` works straight from the exe)
 - `vaultify-ui.exe` — the desktop companion (needs only WebView2, preinstalled
   on Windows 10/11)
+- release zips: *light* (CLI + the semantic-search sidecars; embeddings weights
+  are fetched by an explicit `vaultify model pull`) and *full* (adds the local
+  embedding model, ffmpeg and whisper — media and speech search out of the box)
 
-Both are unsigned — SmartScreen will show a warning on first run. The source
-code is not published; see [Status & scope](#status--scope).
+All binaries are unsigned — SmartScreen will show a warning on first run. The
+source code is not published; see [Status & scope](#status--scope).
 
 ## Status & scope
 
@@ -184,7 +260,7 @@ design record and documentation. To be explicit about what that means:
   changes will be unannounced, support is not promised.
 - It is **Windows-first** (SEA binary + Tauri); cross-platform builds are future work.
 - The CLI's output and vocabulary are in **Russian** by design — it is a personal
-  tool in both senses.
+  tool in both senses. The desktop companion ships in four languages.
 
 ## License
 

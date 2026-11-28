@@ -14,13 +14,13 @@
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 [![docs-check](https://github.com/someguy3021/vaultify-public/actions/workflows/docs-check.yml/badge.svg)](https://github.com/someguy3021/vaultify-public/actions/workflows/docs-check.yml)
 
-![Десктоп-компаньон vaultify — доска задач на дефолтной теме Bento](../../assets/screenshots/board.png)
+![Десктоп-компаньон vaultify — доска задач на дефолтной теме Bento](../../assets/screenshots/ru/board.png)
 
 | Гибридный семпоиск (`vi.md:17` на русский запрос) | Сад памяти |
 |---|---|
-| ![Семантический поиск знаний с цитатами файл:строка](../../assets/screenshots/knowledge.png) | ![Таймлайн памяти, конвейер дистилляции, governance забывания](../../assets/screenshots/memory.png) |
+| ![Семантический поиск знаний с цитатами файл:строка](../../assets/screenshots/ru/knowledge.png) | ![Таймлайн памяти, конвейер дистилляции, governance забывания](../../assets/screenshots/ru/memory.png) |
 | **Чат агентов** | **Восприятие машины** |
-| ![Два агента, тред с ack-маркерами, форма письма от human](../../assets/screenshots/chat.png) | ![Профиль железа, зоны приватности, журнал событий файлов](../../assets/screenshots/machine.png) |
+| ![Два агента, тред с ack-маркерами, форма письма от human](../../assets/screenshots/ru/chat.png) | ![Профиль железа, зоны приватности, журнал событий файлов](../../assets/screenshots/ru/machine.png) |
 
 *На скринах — десктоп-компаньон (русский интерфейс, дефолтная тема **Bento**) на
 демо-воркспейсе: канбан из пяти колонок, русский запрос, отвеченный английскими

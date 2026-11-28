@@ -16,17 +16,19 @@ local-first, zero runtime dependencies, no LLM in the core.
 
 ![vaultify desktop companion — the task board on the default Bento theme](assets/screenshots/board.png)
 
-| Hybrid semantic search (`vi.md:17` for a Russian query) | The memory garden |
+| Hybrid semantic search (`vi.md:13` for a plain-English question) | The memory garden |
 |---|---|
-| ![Semantic knowledge search with file:line citations](assets/screenshots/knowledge.png) | ![Memory timeline, distillation conveyor, forgetting governance](assets/screenshots/memory.png) |
+| ![Hybrid semantic knowledge search with file:line citations](assets/screenshots/knowledge.png) | ![Memory timeline, distillation pipeline, forgetting governance](assets/screenshots/memory.png) |
 | **Agent chat** | **Machine perception** |
-| ![Two agents, a thread with ack markers, human compose form](assets/screenshots/chat.png) | ![Machine profile, privacy zones, file-event journal](assets/screenshots/machine.png) |
+| ![Two agents, a thread with ack markers, human compose form](assets/screenshots/chat.png) | ![Privacy zones, observed trees, file-event journal](assets/screenshots/machine.png) |
 
-*Screenshots show the desktop companion (Russian interface, the default
+*Screenshots show the desktop companion (English interface, the default
 **Bento** theme) working against a demo workspace: a five-column kanban, a
-Russian query answered with English notes via local embeddings, the morning
-handoff-resume block in the memory garden, a thread between two demo agents,
-and the machine's file-event journal with privacy zones.*
+natural-language question answered with the matching note sections via local
+embeddings, the morning handoff-resume block in the memory garden, a thread
+between two demo agents, and the machine's file-event journal with privacy
+zones. The companion ships in four interface languages (ru / en / zh-CN / es);
+the CLI's own output remains Russian by design.*
 
 ## Why
 

@@ -58,14 +58,14 @@ Measured on the development repo with `devst stats` (the sibling project's
 code-analytics tool), 2026-12-20. Vendor and generated code is excluded and
 counted separately — everything below is hand-written:
 
-- **~111,000 lines of code across 482 files** (~122,400 lines in total) — with
-  **zero runtime dependencies**: TypeScript on the Node stdlib, Vue, and a bit
-  of Rust for the Tauri shell.
+**~122,400 lines. 482 files. 354 commits in three months.**
+
+- **~111,000 of them are code** — with **zero runtime dependencies**: TypeScript
+  on the Node stdlib, Vue, and a bit of Rust for the Tauri shell.
 - **59,100+ lines of logic** in 167 files (the CLI alone is ~6,000 lines) ·
   **18,700 lines of tests** in 135 files — 32 test lines per 100 lines of
   logic · **16,400 lines of documentation** in 148 files.
-- **Written in three months: 354 commits.** November alone — 290 commits and
-  +129,000 lines.
+- **November alone — 290 commits and +129,000 lines.**
 
 ## What's inside
 

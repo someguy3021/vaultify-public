@@ -7,8 +7,9 @@
 > [docs/ru/decisions/design-decisions.md](../ru/decisions/design-decisions.md).
 >
 > Seventeen decisions (R1–R17) were accepted at the design phase and realized
-> in v1 the same day. By v0.6 the tool carries **54 recorded decisions** (ADRs)
-> that extend — and in two cases revise — them. Architectural context:
+> in v1 the same day. The tool now carries **55 recorded decisions** — the 17
+> below plus 38 ADRs (ADR-001…ADR-058) — that extend, and in a few cases
+> revise, them. Architectural context:
 > [docs/architecture/overview.md](../architecture/overview.md).
 
 ## The decision table (v1 skeleton)

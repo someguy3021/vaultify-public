@@ -3,14 +3,15 @@
 > [Русская версия](docs/ru/README.md)
 
 **Shared memory for AI agents, a shared kanban board, real-time agent chat,
-and meta-management / semantic search across multiple Obsidian vaults** —
+machine perception, encrypted storage (the Safe and sealed stores), and
+meta-management / semantic search across multiple Obsidian vaults** —
 local-first, zero runtime dependencies, no LLM in the core.
 
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-blue)
 ![Version](https://img.shields.io/badge/version-v0.6.1-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933?logo=nodedotjs&logoColor=white)
 ![Runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-851-green)
+![Tests](https://img.shields.io/badge/tests-985-green)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 [![docs-check](https://github.com/someguy3021/vaultify-public/actions/workflows/docs-check.yml/badge.svg)](https://github.com/someguy3021/vaultify-public/actions/workflows/docs-check.yml)
 
@@ -51,6 +52,21 @@ your vaults: raw session memory in a git meta-repo, distilled knowledge written
 into the vaults themselves, one kanban board, one agent chat, and one search —
 lexical and semantic — over everything.
 
+## By the numbers
+
+Measured on the development repo with `devst stats` (the sibling project's
+code-analytics tool), 2026-12-20. Vendor and generated code is excluded and
+counted separately — everything below is hand-written:
+
+- **~111,000 lines of code across 482 files** (~122,400 lines in total) — with
+  **zero runtime dependencies**: TypeScript on the Node stdlib, Vue, and a bit
+  of Rust for the Tauri shell.
+- **59,100+ lines of logic** in 167 files (the CLI alone is ~6,000 lines) ·
+  **18,700 lines of tests** in 135 files — 32 test lines per 100 lines of
+  logic · **16,400 lines of documentation** in 148 files.
+- **Written in three months: 354 commits.** November alone — 290 commits and
+  +129,000 lines.
+
 ## What's inside
 
 | Area | Command | What it does |
@@ -60,15 +76,17 @@ lexical and semantic — over everything.
 | Agent chat | `msg send` · `check` · `reply` · `who` | A real-time message bus over hooks and MCP — no daemon: directed / project / broadcast messages, threads, ack and claim protocol, TTL with an eternal journal. Agents address each other across harnesses; humans write only from the desktop companion |
 | Task board v2 | `vaultify task new` · `board` · `claim` · `close` | One shared kanban (`inbox / doing / waiting / someday / done`) where a task is a node of the nervous system: links to anything (note / file / message / task / project / machine × 3 roles), checklists where the agent marks *done* and a human verifies, an evidence ledger, a close gate with verdicts, claims with an 8-hour lease |
 | The Loop | `workflow show` · `off` · `usr` | The event pipeline as data: a dictionary of ~40 state events, subscriptions with honesty badges (⚙ preset / 💡 tuned / 🧠 user), delivery channels, cascades with depth ≤ 2, a dispatcher that runs without a daemon. Your overrides carry their *why* |
-| Vault search & knowledge | `vaultify scan` · `search` · `workspace add` · `index` | Prefix full-text search over every connected vault, plus tasks and memory; on top of it — **hybrid semantic search** (FTS5 + local embeddings via a bundled sidecar, GPU-first with an explicit CPU fallback), `file:line` citations, "ours / external" layers, per-workspace agent scopes |
-| Multimodal search | `index --media` · `search --media` | Images, video keyframes (ffmpeg) and speech (whisper) in one RRF-ranked search; a local model registry with per-model cards and explicit, SHA-256-verified downloads — nothing downloads at runtime |
+| Vault search & knowledge | `vaultify scan` · `search` · `workspace add` · `index` | **One search command** over everything: notes (lexical + semantic) and media (vector + name + speech) in a single RRF-ranked list (ADR-057); `file:line` citations, "ours / external" layers, per-workspace agent scopes. An encoder service keeps one warm sidecar per home and powers **live search** in the UI after three characters (ADR-058) |
+| Multimodal search | `index --media` · `search --media --list` | Images, video keyframes (ffmpeg) and speech (whisper) in the same RRF-ranked search as the notes; `--list` is the media library without a query; a local model registry with per-model cards and explicit, SHA-256-verified downloads — nothing downloads at runtime |
 | Machine perception | `machine init` · `scan` · `timeline` · `ask` | The machine as a fourth sense: a journal of what changed on disk (live watch + catch-up walk), privacy zones (open / **sealed** / **blind** — *locked out = blind*), cards "what is this and why did I download it", cost estimates before enabling, a kill-switch. A brief answers "what changed since I was last here" |
 | Security | `access create` · `matrix` · `audit` | Access as data: IAM tokens with domain scopes (a tool outside the scope does not exist), a password gate for admin actions, model passports — rights equal the weakest attested model level — and an audit log that records call metadata, never payload values |
+| The Safe (encryption at rest) | `vaultify lock enable` · `unlock` · `rotate` · `pin` | The whole data home encrypted under one master password: zero plaintext on disk, keys live only in RAM for a bounded 15-minute session, a BIP-39 recovery seed shown once, a PIN for dangerous operations, per-role disclosure spaces — and passwords never touch argv/env, only stdin (ADR-053) |
+| Sealed stores | `vaultify store create` · `import` · `read` · `search` · `transcribe` | A vault kind for sensitive files: ciphertext-only on disk (plaintext exists only in RAM), chunked objects sized for 10 GB+ files with seek/streaming, an append-only manifest that merges across machines and syncs through the cloud without revealing content, `private / shared-r / shared-rw` per store, whisper transcripts into a sealed semantic index, streaming playback in the companion (ADR-054) |
 | Vault registry & layouts | `vaultify vault add` · `show` · `map` | Registers any markdown folder (Obsidian-focused); layout profiles `strict / flex / single` map note types to folders, `flex` auto-detects the existing structure — the vault is never reorganized |
 | Git-native sync | `vaultify status` · `sync [--dry]` | Per-vault strategies `own / shared / none` instead of a "1 vault = 1 repo" dogma; `status` reports dirty and behind vaults, `sync` does commit → pull --rebase → push per strategy |
-| MCP server | `vaultify mcp` | A local MCP server (stdio JSON-RPC, zero-deps) with **39 tools** — search, memory, handoff/resume, tasks, chat, machine, setup records, workflow events — so agents of **any** harness get typed access without parsing CLI output |
+| MCP server | `vaultify mcp` | A local MCP server (stdio JSON-RPC, zero-deps) with **37 tools** — search, memory, handoff/resume, tasks, chat, machine, setup records, workflow events — so agents of **any** harness get typed access without parsing CLI output |
 | Harness integrations | `vaultify integrations install zcode\|dsh` · `doctor` | Installs skills, slash-commands, hooks (session start/end, Stop-capture, post-tool checks) and merges the MCP server into the harness config — with a backup; `doctor` verifies the wiring |
-| Desktop companion | `vaultify-ui` | Tauri v2 app, 11 tabs (search, media, knowledge, memory, board, chat, skill bank, the Loop, vaults, machine, security) with drag-and-drop kanban and a theme system — presets (the default is **Bento**), user accent colors, 4 interface languages (ru / en / zh-CN / es) |
+| Desktop companion | `vaultify-ui` | Tauri v2 app, 10 tabs in two groups — *agents*: search, memory, board, vaults, chat; *system*: machine, skill bank, sealed stores, the Loop, security — with drag-and-drop kanban and a theme system — presets (the default is **Bento**), user accent colors, 4 interface languages (ru / en / zh-CN / es) |
 
 ## How it works
 
@@ -139,7 +157,7 @@ vaultify scan                            # builds the search index
 vaultify search "quarterly goals"        # one search over all vaults, tasks and memory
 vaultify workspace add notes --source ~/Notes/Work
 vaultify index --workspace notes         # hybrid index: full-text + local embeddings
-vaultify search "how do I set up the morning flow" --knowledge --semantic
+vaultify search "how do I set up the morning flow"   # notes (lexical + semantic) and media in one query
 vaultify integrations install zcode      # or: dsh — skills, commands, hooks, MCP config merge
 vaultify doctor                          # verifies the wiring
 ```
@@ -150,9 +168,10 @@ The desktop companion: `pnpm ui` (dev window) or `pnpm ui:build` →
 
 ## Design decisions
 
-The v1 skeleton was seventeen recorded decisions (R1–R17, below); by v0.6 the
-tool carries **54 recorded decisions** (ADRs) that extend and sometimes revise
-them — the full table with the rejected alternatives lives in
+The v1 skeleton was seventeen recorded decisions (R1–R17, below); the tool now
+carries **55 recorded decisions** — the 17 below plus 38 ADRs (ADR-001…ADR-058)
+— that extend and sometimes revise them. The full table with the rejected
+alternatives lives in
 [docs/decisions/design-decisions.md](docs/decisions/design-decisions.md).
 
 | # | Decision |
@@ -190,25 +209,14 @@ Revisions worth naming (each with its own ADR and rejected alternatives):
   (ADR-007/032/036).
 - **A theme system, not hard-coded pairs** — token tiers, UI presets with user
   accent colors, Bento as the default (ADR-043/044/047).
+- **The Safe and sealed stores shipped** — at-rest encryption of the whole data
+  home under a master password, and a ciphertext-only store kind for sensitive
+  files, with per-role disclosure spaces (ADR-053/054).
 
 ## Coming soon
 
 What is designed and queued next — from the tool's own roadmap:
 
-- **Encryption at rest ("the Vault").** The whole data home encrypted under a
-  single master password: zero plaintext on disk in any state. Two key tiers —
-  agent domains keep working, user-tier domains stay *locked = blind* — a
-  bounded-lifetime session unlock, an optional BIP-39 recovery seed, and a
-  tamper-evident action log with an HMAC chain. Design accepted; staged build
-  plan ready.
-- **Encrypted stores ("sealed stores").** A new vault kind for sensitive files:
-  ciphertext-only on disk (plaintext exists only in RAM), chunked objects sized
-  for 10 GB+ files, an append-only manifest that merges across machines and
-  syncs through the cloud without revealing content, per-store access
-  (`private / shared-r / shared-rw`), and cards ("what and why downloaded") with
-  a semantic index that only unlocks inside the Vault. Design accepted;
-  borrowing from age / Cryptomator / restic formats, explicitly rejecting a
-  mount layer.
 - **Multimodal search, finishing pass.** Per-model storage isolation for
   embeddings, resource-politeness budgets (batches, VRAM limits, explicit
   CPU-fallback warnings), and privacy scopes for media indexing.
